@@ -1,0 +1,124 @@
+HIREABILITY: AI-POWERED RECRUITMENT INTELLIGENCE PLATFORM
+==========================================================
+
+1. PROJECT CONTEXT & OVERVIEW
+-----------------------------
+HireAbility is a production-ready, end-to-end recruitment platform designed to bridge the gap between job seekers and hiring teams using advanced Artificial Intelligence. Unlike traditional Applicant Tracking Systems (ATS), HireAbility provides deep semantic analysis, automated candidate ranking, and private AI coaching for applicants.
+
+The platform is divided into two primary interfaces:
+- Applicant Portal: Focuses on submission tracking and private resume optimization.
+- Recruiter Command Center: Focuses on talent intelligence, automated ranking, and pipeline management.
+
+2. TECHNICAL STACK (THE "H-STACK")
+----------------------------------
+The project utilizes a high-performance modern stack selected for modularity, speed, and local AI sovereignty.
+
+BACKEND (Python Ecosystem):
+- Framework: FastAPI (Asynchronous, high-performance web framework).
+- Database: SQLite (via SQLAlchemy ORM) for relational data (Users, Jobs, Applications).
+- AI Engine: Ollama (Running local LLMs like Qwen2.5-3B for privacy and zero latency costs).
+- Vector DB: ChromaDB (Persistent vector store for semantic resume chunk indexing).
+- Auth: JWT (JSON Web Tokens) with PBKDF2-SHA256 password hashing.
+- Task Processing: Native Python async/await logic.
+
+FRONTEND (React Ecosystem):
+- Framework: Next.js 15 (App Router architecture).
+- Styling: Tailwind CSS v4 (Design token-driven design system).
+- Icons: Lucide React (Unified stroke-based iconography).
+- UI Components: Radix UI primitives + Shadcn/ui patterns.
+- Logic: React 19 with Hooks (useEffect, useState) and Fetch API for backend integration.
+
+3. CORE ENGINES & METHODOLOGIES
+-------------------------------
+The platform’s intelligence is driven by four modular engines:
+
+A. INGESTION ENGINE (ingestion.py)
+- Formats: Support for PDF, DOCX, and TXT.
+- Methodology: Font-based metadata extraction. It detects headings based on font size and weight.
+- OCR Fallback: Uses Tesseract (pytesseract) and pdf2image to process scanned or "image-only" resumes.
+
+B. EXTRACTION ENGINE (extraction.py)
+- Hybrid Approach: Uses pre-compiled Regex for ultra-fast contact info (email, phone, links) and LLM for complex entities.
+- Speed Optimization: Uses "Single-Pass Extraction" (one LLM call instead of five) and local caching to reduce processing time by 75%.
+- Schema: Validates data against Pydantic models (ResumeSchema).
+
+C. RETRIEVAL ENGINE (retrieval.py)
+- Search: Implements "Hybrid Search" combining:
+  - Dense Retrieval: Semantic embeddings via nomic-embed-text (ChromaDB).
+  - Sparse Retrieval: Keyword-based matching via BM25Okapi.
+- Fusion: RRF (Reciprocal Rank Fusion) is used to combine results for maximum accuracy.
+
+D. ANALYSIS ENGINE (analyzer.py)
+- AI Logic: Compares resume data against job descriptions.
+- Output: 
+  - ScoreCard: Overall Match, Technical, Experience, and Cultural scores.
+  - Gap Analysis: Identifies missing skills with severity levels (High/Medium/Low).
+  - AI Rewrites: Context-aware suggestions for resume improvement with "Impact Explanations."
+
+4. FUNCTIONALITIES
+------------------
+FOR APPLICANTS:
+- Role Selection: Clear landing page to enter the correct portal.
+- Application Dashboard: 
+  - TAB 1 (Submit): Apply to roles with resume upload and live status tracking.
+  - TAB 2 (AI Analysis): A "Private Mode" tool to get AI feedback without recruiters seeing it.
+- Status Tracking: Visual progress through stages (Applied -> Under Review -> Interview -> Rejected).
+
+FOR RECRUITERS:
+- Talent Intelligence: Metric-heavy dashboard showing total candidates and average scores.
+- Job Management: Modal-based role creation with skill tagging.
+- Candidate Pipeline:
+  - Ranked Sidebar: Automatically ranks candidates by AI match score.
+  - Detail Pane: Full breakdown of scores, skill gaps, and AI-suggested justifications.
+  - Action Center: One-click status updates (Schedule Interview / Reject).
+
+5. UI/UX DESIGN SYSTEM
+----------------------
+The project follows a "Strict Corporate Professional" aesthetic defined in `globals.css`.
+
+- Color Palette:
+  - Primary: Deep Navy (#0F172A) - Headers and core accents.
+  - Accent: Blue (#3B82F6) - Interactive elements and applicant focus.
+  - Success: Emerald (#10B981) - Positive states and recruiter focus.
+  - Warning/Danger: Amber (#F59E0B) and Rose (#F43F5E).
+- Typography: Inter (system-ui) for maximum readability.
+- Components:
+  - Score Rings: SVG-based circular progress indicators with dynamic color-coding.
+  - StatusBar: State-aware pulse animations and linear pathing.
+  - Cards: 20px border-radius with soft shadows (8pt grid system).
+  - Geo-Background: Subtle geometric radial gradients to add depth without clutter.
+
+6. WORKFLOW & SYSTEM ARCHITECTURE
+---------------------------------
+1. USER LOGIN: User selects role -> Authenticates via JWT -> Token stored in LocalStorage.
+2. JOB POSTING: Recruiter posts a job -> Pydantic validation -> Saved to SQLite.
+3. APPLICATION: Applicant uploads resume -> Ingestion (Parse) -> Extraction (LLM) -> Retrieval (Index to Chroma) -> Analysis (Scoring).
+4. RECRUITER REVIEW: Recruiter opens Job ID -> Backend fetches all applications -> Ranks by score -> Recruiter updates status.
+5. APPLICANT UPDATE: Dashboard polls for status change -> StatusBar updates visually.
+
+7. SECURITY & PERFORMANCE
+-------------------------
+- Rate Limiting: Integrated SlowAPI to prevent brute-force attacks on the `/apply` and `/token` endpoints.
+- RBAC: Role-Based Access Control enforced on the backend via FastAPI dependencies. Recruiters cannot see applicant private data, and applicants cannot access recruiter pipelines.
+- Modularity: Engines are decoupled; the LLM model can be swapped (e.g., from Qwen to Llama) by changing a single string in the engine constructor.
+
+8. REFRENCED LIBRARIES
+----------------------
+- Backend: FastAPI, Pydantic, SQLAlchemy, Chromadb, Ollama, PyMuPDF, Python-Docx, SlowAPI.
+- Frontend: Next.js, React, Tailwind CSS, Lucide-React, Radix UI.
+
+9. SAMPLE USE CASES
+-------------------
+APPLICANT USE CASE: SAM'S JOURNEY
+1. Login: Sam logs in as an Applicant at /login/applicant.
+2. AI Check: Before applying for the "Senior Backend Engineer" role, Sam goes to the "AI Analysis" tab. He uploads his resume and sees a match score of 65%. 
+3. Optimization: The AI identifies a "High Severity Gap" in Redis. Sam adds Redis to his resume after reviewing the AI-suggested rewrite for his project descriptions.
+4. Application: Sam switches to the "Application" tab and submits his updated resume. He immediately sees his application status as "Applied" on his dashboard.
+5. Tracking: Two days later, Sam logs in and sees his StatusBar has progressed to "Interview Scheduled" with a blue pulse animation.
+
+RECRUITER USE CASE: ALEX'S PIPELINE
+1. Login: Alex logs in as a Recruiter at /login/recruiter.
+2. Dashboard: Alex sees a high-level overview: 45 total candidates across 3 active jobs.
+3. Pipeline Review: Alex opens the "Senior Backend Engineer" pipeline. The system has automatically ranked Sam at the top with an 88% match score.
+4. Intelligence: Alex clicks on Sam's profile. The Detail Pane shows a justification: "Candidate has 5+ years of Python experience and successfully matches 90% of technical requirements including the newly added Redis proficiency."
+5. Decision: Alex clicks "Schedule Interview." This triggers a mock email notification to Sam and updates the applicant's status bar in real-time.
